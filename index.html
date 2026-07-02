@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gameday">
+<meta name="theme-color" content="#0A0A0C">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Dynasty Gameday</title>
+<style>
+  :root {
+    --night: #0A0A0C;
+    --panel: #151519;
+    --panel-soft: #1F1F25;
+    --line: #2B2B33;
+    --gold: #FFB914;
+    --chalk: #F5F6F8;
+    --dim: #9A9AA6;
+    --red: #CC0A1E;
+    --green: #3DDC84;
+    --display: 'Futura-CondensedExtraBold', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+    --body: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+    --num: 'Avenir Next Condensed', 'Arial Narrow', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--night); color: var(--chalk); font-family: var(--body); min-height: 100vh; }
+  button { font-family: inherit; border: none; cursor: pointer; }
+
+  /* Header */
+  .hdr { padding: calc(18px + env(safe-area-inset-top)) 16px 14px; border-bottom: 3px solid var(--red);
+    background: repeating-linear-gradient(115deg, #111114 0 16px, var(--night) 16px 32px);
+    display: flex; justify-content: space-between; align-items: flex-start; }
+  .tag { display: inline-block; background: var(--red); transform: skewX(-10deg); padding: 3px 12px; box-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+  .tag span { display: inline-block; transform: skewX(10deg); font-family: var(--num); letter-spacing: .2em; font-size: 11px; color: #fff; text-transform: uppercase; font-weight: 600; }
+  .wordmark { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 40px; line-height: .95; color: var(--gold); text-shadow: 3px 3px 0 #6E0511; letter-spacing: .01em; }
+  .sub { font-family: var(--num); font-size: 11px; letter-spacing: .24em; color: var(--dim); margin-top: 5px; text-transform: uppercase; }
+  .sub b { color: var(--gold); font-weight: 600; }
+
+  .chip { font-family: var(--num); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); background: transparent; white-space: nowrap; }
+  .chip.saved { border-color: var(--green); color: var(--green); }
+  .chip.err { border-color: var(--red); color: #FF7B7B; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; padding: 13px 0; background: transparent; font-family: var(--num); letter-spacing: .18em; text-transform: uppercase; font-size: 13px; font-weight: 600; color: var(--dim); border-bottom: 3px solid transparent; }
+  .tabs button.on { color: var(--gold); border-bottom-color: var(--red); }
+
+  .wrap { padding: 16px; max-width: 560px; margin: 0 auto; padding-bottom: 96px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+
+  /* Buttons */
+  .btn { display: block; width: 100%; padding: 13px 0; border-radius: 10px; font-family: var(--num); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; text-align: center; }
+  .btn-red { background: var(--red); color: #fff; box-shadow: 3px 3px 0 rgba(0,0,0,.5); }
+  .btn-soft { background: var(--panel-soft); color: var(--chalk); }
+  .btn-ghost { background: transparent; color: var(--red); font-size: 13px; }
+  .btn[disabled] { background: var(--line); color: var(--dim); box-shadow: none; }
+
+  /* Fields */
+  .fl { font-family: var(--num); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; background: var(--night); border: 1px solid var(--line); border-radius: 8px; color: var(--chalk); padding: 11px 12px; font-size: 16px; font-family: var(--body); outline: none; -webkit-appearance: none; appearance: none; }
+  input[type=color] { padding: 4px; height: 44px; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 8px; line-height: 1.45; }
+
+  /* Team list */
+  .tcard { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; width: 100%; text-align: left; }
+  .tchip { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .tname { font-weight: 700; font-size: 15px; color: var(--chalk); }
+  .tname .rk { color: var(--gold); }
+  .tmeta { font-family: var(--num); font-size: 13px; color: var(--dim); letter-spacing: .06em; }
+  .tedit { font-family: var(--num); font-size: 11px; letter-spacing: .14em; color: var(--gold); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; margin-left: auto; flex-shrink: 0; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--dim); border: 1px dashed var(--line); border-radius: 12px; line-height: 1.5; }
+  .empty h3 { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 21px; color: var(--chalk); margin-bottom: 8px; }
+
+  /* Matchup banner */
+  .banner { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 16px; }
+  .split { position: relative; display: flex; min-height: 112px; }
+  .side { flex: 1; padding: 14px; }
+  .side.a { clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
+  .side.h { margin-left: -40px; clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); text-align: right; padding-left: 8px; }
+  .side .lbl { font-family: var(--num); font-size: 11px; letter-spacing: .2em; opacity: .85; text-transform: uppercase; }
+  .side .ab { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 34px; line-height: 1; }
+  .side .rc { font-family: var(--num); font-size: 14px; margin-top: 4px; }
+  .vs { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: var(--night); border: 2px solid var(--gold); border-radius: 99px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-style: italic; font-weight: 800; color: var(--gold); font-size: 15px; }
+
+  .linecard { background: var(--panel); padding: 14px 16px; border-top: 1px solid var(--line); }
+  .bigline { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 36px; color: var(--gold); line-height: 1.1; text-shadow: 2px 2px 0 #6E0511; }
+  .verdict { font-family: var(--num); color: var(--dim); font-size: 13px; letter-spacing: .05em; margin-top: 2px; }
+  .proj { text-align: right; }
+  .proj .l { font-family: var(--num); font-size: 11px; letter-spacing: .18em; color: var(--dim); text-transform: uppercase; }
+  .proj .s { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 21px; }
+  .flexb { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+  .probwrap { margin-top: 12px; }
+  .wp { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .wph { font-family: var(--num); font-size: 11px; letter-spacing: .22em; color: var(--dim); text-transform: uppercase; text-align: center; margin-bottom: 8px; }
+  .wprow { display: flex; align-items: center; gap: 12px; }
+  .wpside { display: flex; flex-direction: column; align-items: center; min-width: 62px; }
+  .wpnum { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 26px; line-height: 1; }
+  .wpab { font-family: var(--num); font-size: 11px; letter-spacing: .14em; color: var(--dim); margin-top: 2px; }
+  .wpbar { flex: 1; display: flex; height: 12px; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+  .problbl { display: flex; justify-content: space-between; font-family: var(--num); font-size: 13px; margin-bottom: 4px; }
+  .probbar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+
+  /* Tale of the tape */
+  .tape-row { margin-bottom: 12px; }
+  .tape-lbls { display: flex; justify-content: space-between; font-family: var(--num); font-size: 13px; margin-bottom: 3px; }
+  .tape-lbls .m { font-size: 11px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .tape-bar { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--night); }
+  .win { font-weight: 700; color: var(--chalk); }
+  .lose { color: var(--dim); }
+
+  .factors { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+  .factors .fh { font-family: var(--num); font-size: 11px; letter-spacing: .18em; color: var(--dim); text-transform: uppercase; margin-bottom: 6px; }
+  .fpills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fpill { font-family: var(--num); font-size: 13px; background: var(--night); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; color: var(--dim); }
+  .fpill b { font-weight: 600; }
+  .pos { color: var(--green); } .neg { color: #FF7B7B; } .zero { color: var(--dim); }
+
+  .cardtag { margin-bottom: 12px; }
+
+  /* Toggle */
+  .toggle { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--night); color: var(--dim); font-family: var(--num); letter-spacing: .1em; text-transform: uppercase; font-size: 13px; white-space: nowrap; }
+  .toggle.on { border-color: var(--gold); background: rgba(255,185,20,.1); color: var(--gold); }
+
+  /* Ticker */
+  .ticker { position: fixed; bottom: 0; left: 0; right: 0; background: var(--night); border-top: 3px solid var(--red); overflow: hidden; height: calc(36px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: none; align-items: center; z-index: 50; }
+  .ticker.show { display: flex; }
+  .ticker-track { display: inline-flex; white-space: nowrap; animation: tick 24s linear infinite; }
+  .ticker-track span { font-family: var(--num); font-size: 14px; letter-spacing: .1em; color: var(--chalk); padding-right: 80px; text-transform: uppercase; }
+  .ticker-track b { color: var(--gold); font-weight: 600; }
+  @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+  /* Analyst picks */
+  .pickrow { display: flex; gap: 11px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .pickrow:last-of-type { border-bottom: none; padding-bottom: 4px; }
+  .pav { width: 36px; height: 36px; border-radius: 99px; background: var(--panel-soft); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 15px; color: var(--gold); flex-shrink: 0; }
+  .pline { display: flex; align-items: center; gap: 8px; }
+  .pname { font-weight: 700; font-size: 14px; }
+  .pchip { font-family: var(--num); font-size: 12px; padding: 2px 9px; border-radius: 6px; font-weight: 600; letter-spacing: .06em; }
+  .preason { font-size: 13.5px; color: #C8CBD6; line-height: 1.45; margin-top: 3px; }
+  .consensus { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--num); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .consensus b { color: var(--gold); }
+
+  /* Season */
+  .grow { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--num); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+  .gotw { display: inline-block; background: var(--gold); color: #0A0A0C; transform: skewX(-10deg); padding: 2px 8px; font-family: var(--num); font-size: 10px; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; }
+  .gotw span { display: inline-block; transform: skewX(10deg); }
+  .gline { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 19px; }
+  .gline .at { color: var(--dim); font-size: 14px; margin: 0 4px; }
+  .gsub { font-family: var(--num); font-size: 13px; color: var(--dim); letter-spacing: .06em; margin-top: 2px; }
+  .grow .finrow { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .grow .finrow input { padding: 9px 10px; font-size: 15px; text-align: center; }
+  .grow .finbtn { flex: 0 0 auto; background: var(--red); color: #fff; border-radius: 8px; padding: 10px 14px; font-family: var(--num); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+  .gdel { background: transparent; color: var(--dim); font-family: var(--num); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 6px; }
+  .headline2 { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 18px; color: var(--gold); margin-top: 8px; line-height: 1.15; }
+  .recap { font-size: 13.5px; color: #C8CBD6; line-height: 1.5; margin-top: 5px; }
+  .hitchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .hitchip { font-family: var(--num); font-size: 11px; letter-spacing: .08em; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--dim); }
+  .hitchip.hit { border-color: var(--green); color: var(--green); }
+  .finalscore { font-family: var(--display); font-style: italic; font-weight: 800; font-size: 22px; margin-top: 4px; }
+  .stdrow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .stdrow:last-of-type { border-bottom: none; }
+  .stdrec { margin-left: auto; font-family: var(--display); font-style: italic; font-weight: 800; font-size: 18px; }
+  .stdname { font-weight: 700; font-size: 14px; }
+  .crown { color: var(--gold); font-size: 13px; }
+  .linerec { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--num); font-size: 13px; color: var(--dim); letter-spacing: .06em; line-height: 1.5; }
+  .trow { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .trow:last-of-type { border-bottom: none; }
+  .trow .tl { font-weight: 700; }
+  .trow .tr { font-family: var(--num); color: var(--gold); font-size: 13px; letter-spacing: .06em; }
+  .wkhead { font-family: var(--num); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); margin: 14px 0 8px; }
+  .seasonempty { text-align: center; color: var(--dim); padding: 24px 12px; font-size: 14px; line-height: 1.5; }
+  .logcard input { text-align: center; }
+  .logmsg { font-size: 13px; color: var(--gold); margin-top: 8px; line-height: 1.45; }
+
+  .warn { margin: 12px 16px 0; background: rgba(204,10,30,.12); border: 1px solid var(--red); border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.45; display: none; }
+  .warn.show { display: block; }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; font-family: var(--num); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+  textarea { font-family: monospace; font-size: 11px; resize: none; }
+  .msg { font-size: 13px; color: var(--gold); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="tag"><span>Dynasty Saturday</span></div>
+    <div class="wordmark">GAMEDAY</div>
+    <div class="sub">College Football 27 · <b>Web · V14</b></div>
+  </div>
+  <div class="chip" id="chip">Connecting…</div>
+</div>
+<div class="warn" id="warn"></div>
+
+<div class="tabs">
+  <button id="tabMatchup" class="on">Matchup</button>
+  <button id="tabSeason">Season</button>
+  <button id="tabTeams">Teams</button>
+</div>
+
+<div class="wrap">
+  <!-- ============ MATCHUP TAB ============ -->
+  <div id="pageMatchup">
+    <div class="empty" id="needTeams">
+      <h3>NEED TWO TEAMS FOR A GAME</h3>
+      <div style="margin-bottom:14px">Add at least two teams from your dynasty to set the line.</div>
+      <button class="btn btn-red" id="goTeamsBtn" style="max-width:220px;margin:0 auto">Add teams</button>
+    </div>
+
+    <div id="matchupControls" class="hidden">
+      <div class="card">
+        <div class="tag cardtag"><span>Set the matchup</span></div>
+        <div class="fl">Away team</div>
+        <select id="selAway"></select>
+        <div class="fl" id="homeLbl">Home team</div>
+        <select id="selHome"></select>
+        <div class="row" style="align-items:flex-end;margin-top:2px">
+          <div>
+            <div class="fl">Week (optional)</div>
+            <input id="weekIn" placeholder="Week 9">
+          </div>
+          <div style="flex:0 0 auto">
+            <button class="toggle" id="neutralBtn">Neutral site</button>
+          </div>
+        </div>
+      </div>
+      <div id="analysis"></div>
+    </div>
+  </div>
+
+  <!-- ============ SEASON TAB ============ -->
+  <div id="pageSeason" class="hidden">
+    <div class="card">
+      <div class="tag cardtag"><span id="standingsTag">Analyst Standings · Season 1</span></div>
+      <div id="standingsBox"></div>
+    </div>
+    <div class="card">
+      <div class="tag cardtag"><span>The Slate</span></div>
+      <div id="slateBox"></div>
+    </div>
+    <div class="card">
+      <div class="tag cardtag"><span>Trophy Case</span></div>
+      <div id="trophyBox"></div>
+    </div>
+    <div class="card">
+      <div class="tag cardtag"><span>Season Control</span></div>
+      <div class="hint" style="margin-top:0">Starting a new season archives finished games (the Trophy Case and Series History keep everything), clears the slate and analyst standings, and resets every team's record and streak to 0.</div>
+      <button class="btn btn-soft" id="newSeasonBtn" style="margin-top:10px">Start new season</button>
+      <div class="msg" id="seasonMsg"></div>
+    </div>
+  </div>
+
+  <!-- ============ TEAMS TAB ============ -->
+  <div id="pageTeams" class="hidden">
+    <button class="btn btn-red" id="addTeamBtn" style="margin-bottom:14px">+ Add a team</button>
+
+    <!-- Team form -->
+    <div class="card hidden" id="teamForm">
+      <div class="tag cardtag"><span id="formTitle">New team</span></div>
+      <div class="fl">School name *</div>
+      <input id="tfName" placeholder="Georgia">
+      <div class="row">
+        <div>
+          <div class="fl">Abbrev</div>
+          <input id="tfAb" placeholder="UGA" maxlength="4" style="text-transform:uppercase">
+        </div>
+        <div style="flex:0 0 90px">
+          <div class="fl">Color</div>
+          <input type="color" id="tfColor" value="#B3122F">
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="fl">Overall *</div><input id="tfOvr" inputmode="numeric" placeholder="88"></div>
+        <div><div class="fl">Offense</div><input id="tfOff" inputmode="numeric" placeholder="opt."></div>
+        <div><div class="fl">Defense</div><input id="tfDef" inputmode="numeric" placeholder="opt."></div>
+      </div>
+      <div class="row">
+        <div><div class="fl">Wins</div><input id="tfW" inputmode="numeric" value="0"></div>
+        <div><div class="fl">Losses</div><input id="tfL" inputmode="numeric" value="0"></div>
+        <div><div class="fl">Streak</div><input id="tfStreak" inputmode="numeric" placeholder="+3/-2"></div>
+      </div>
+      <div class="row">
+        <div><div class="fl">AP Rank</div><input id="tfRank" inputmode="numeric" placeholder="1–25, 26=NR"></div>
+        <div><div class="fl">HFA Rank</div><input id="tfHfa" inputmode="numeric" placeholder="1–25, 26=NR"></div>
+      </div>
+      <div class="hint">Streak: wins as positive (3 = won last 3), losses as negative (−2 = lost last 2). Ranks: 1–25, enter 26 for unranked. HFA rank = toughest home environments: #1 is worth 5 pts, #5 is 3 pts, unranked is 2 pts.</div>
+      <div class="row" style="margin-top:12px">
+        <div><button class="btn btn-red" id="saveTeamBtn">Save team</button></div>
+        <div style="flex:0 0 auto"><button class="btn btn-soft" id="cancelTeamBtn" style="padding-left:18px;padding-right:18px">Cancel</button></div>
+      </div>
+      <button class="btn btn-ghost hidden" id="deleteTeamBtn" style="margin-top:8px">Delete team</button>
+    </div>
+
+    <div class="empty" id="noTeams">
+      <h3>THE DESK IS EMPTY</h3>
+      Add the teams in your dynasty — grab overall, offense, and defense ratings straight from the game's team screen.
+    </div>
+    <div id="teamList"></div>
+
+    <div class="card" style="margin-top:18px">
+      <details id="backupBox">
+        <summary>Backup &amp; transfer between devices</summary>
+        <div class="hint">This code holds your whole dynasty — teams, season, and trophy case. To move between phone and desktop: copy the code on one device, then paste and restore on the other. Also your safety net if saving ever fails.</div>
+        <textarea id="backupOut" rows="3" readonly style="margin-top:8px"></textarea>
+        <button class="btn btn-red" id="shareBackupBtn" style="margin-top:8px">📤 Send backup (share sheet)</button>
+        <button class="btn btn-soft" id="copyBackupBtn" style="margin-top:8px">Copy backup code</button>
+        <textarea id="backupIn" rows="3" placeholder="Paste a backup code here…" style="margin-top:12px"></textarea>
+        <button class="btn btn-red" id="restoreBtn" style="margin-top:8px">Restore from code</button>
+        <div class="msg" id="backupMsg"></div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="ticker" id="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : (d || 0); };
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function textOn(hex) {
+    try {
+      const h = hex.replace("#", "");
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? "#0A0A0C" : "#FFFFFF";
+    } catch (e) { return "#FFFFFF"; }
+  }
+
+  // ---------- state ----------
+  let teams = [];
+  let games = [];
+  let archivedGames = [];
+  let seasonNum = 1;
+  let awayId = "", homeId = "", neutral = false, week = "";
+  let editingId = null;
+  let deletedAll = false;
+
+  // ---------- the line formula ----------
+  function composite(t) {
+    const ovr = num(t.overall, 75);
+    const off = t.offense === "" || t.offense == null ? ovr : num(t.offense, ovr);
+    const def = t.defense === "" || t.defense == null ? ovr : num(t.defense, ovr);
+    return ovr * 0.5 + off * 0.25 + def * 0.25;
+  }
+  function winPct(t) { const w = num(t.wins), l = num(t.losses); return w + l === 0 ? 0.5 : w / (w + l); }
+  function rankOf(t) { const r = num(t.rank); return r >= 1 && r <= 25 ? r : null; }
+  function hfaRankOf(t) { const r = num(t.hfaRank); return r >= 1 && r <= 25 ? r : null; }
+  function hfaPoints(t) {
+    const r = hfaRankOf(t);
+    if (!r) return 2; // unranked home environment
+    if (r <= 5) return Math.round((5 - (r - 1) * 0.5) * 10) / 10;   // #1=5.0 → #5=3.0
+    return Math.round((3 - (r - 5) * 0.05) * 10) / 10;               // #5=3.0 → #25=2.0
+  }
+  function offOf(t) { const o = num(t.overall, 75); return t.offense === "" || t.offense == null ? o : num(t.offense, o); }
+  function defOf(t) { const o = num(t.overall, 75); return t.defense === "" || t.defense == null ? o : num(t.defense, o); }
+
+  function computeLine(away, home, neutralSite) {
+    const ratingEdge = (composite(home) - composite(away)) * 0.9;
+    const recordEdge = (winPct(home) - winPct(away)) * 4;
+    const rb = (t) => (num(t.rank) >= 1 && num(t.rank) <= 25 ? (26 - num(t.rank)) * 0.12 : 0);
+    const rankEdge = rb(home) - rb(away);
+    const streakEdge = clamp(num(home.streak) * 0.3, -1.5, 1.5) - clamp(num(away.streak) * 0.3, -1.5, 1.5);
+    const homeField = neutralSite ? 0 : hfaPoints(home);
+    const raw = ratingEdge + recordEdge + rankEdge + streakEdge + homeField;
+    const spread = Math.round(raw * 2) / 2;
+    const homeProb = 1 / (1 + Math.pow(10, -raw / 13.5));
+    let total = clamp(46 + (offOf(away) + offOf(home) - defOf(away) - defOf(home)) * 0.35, 28, 88);
+    let hs = Math.max(3, Math.round((total + raw) / 2));
+    let as = Math.max(3, Math.round((total - raw) / 2));
+    if (raw > 0.25 && hs <= as) hs = as + 1;
+    if (raw < -0.25 && as <= hs) as = hs + 1;
+    return {
+      spread, raw, homeProb,
+      projected: { home: hs, away: as },
+      factors: [
+        { label: "Talent gap", val: ratingEdge },
+        { label: "Record", val: recordEdge },
+        { label: "Poll respect", val: rankEdge },
+        { label: "Momentum", val: streakEdge },
+        { label: neutralSite ? "Neutral site" : "Home field" + (hfaRankOf(home) ? " (#" + hfaRankOf(home) + " HFA)" : ""), val: homeField },
+      ],
+    };
+  }
+
+  // ---------- storage: on-device (localStorage), verified, dual-copy ----------
+  const KEY = "dynasty-gameday-v1";
+  const BAK = "dynasty-gameday-bak";
+  let retryTimer = null;
+  let saveSeq = 0;
+
+  function setChip(mode, label) {
+    const chip = $("chip");
+    chip.className = "chip" + (mode === "saved" ? " saved" : mode === "err" ? " err" : "");
+    chip.textContent = label;
+  }
+  function showWarn(msg) { const w = $("warn"); w.innerHTML = msg; w.classList.add("show"); }
+  function hideWarn() { $("warn").classList.remove("show"); }
+
+  function readKey(k) {
+    try { const v = window.localStorage.getItem(k); return v ? JSON.parse(v) : null; }
+    catch (e) { return null; }
+  }
+
+  function snapshot() { return { teams: teams, games: games, archivedGames: archivedGames, seasonNum: seasonNum, savedAt: Date.now(), lastMatchup: { awayId, homeId, neutral, weekLabel: week } }; }
+
+  function persist() {
+    const seq = ++saveSeq;
+    if (teams.length === 0 && !deletedAll) return; // never wipe saved teams with an empty list
+    setChip("", "Saving…");
+    let ok = false;
+    try {
+      const payload = JSON.stringify(snapshot());
+      window.localStorage.setItem(KEY, payload);
+      if (teams.length > 0) { try { window.localStorage.setItem(BAK, payload); } catch (e) {} }
+      // Trust nothing: read it back and confirm the save actually landed
+      ok = window.localStorage.getItem(KEY) === payload;
+    } catch (e) { ok = false; }
+    if (seq !== saveSeq) return;
+    if (ok) {
+      setChip("saved", "Saved ✓");
+      hideWarn();
+      clearTimeout(retryTimer);
+    } else {
+      setChip("err", "Retrying save…");
+      showWarn("Save hasn't gone through — the app keeps retrying automatically. If this never turns green, this browser may be blocking storage (private browsing does this); use <b>Backup &amp; transfer</b> in the Teams tab.");
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(persist, 3500);
+    }
+  }
+
+  function loadAll() {
+    setChip("", "Loading…");
+    let data = null;
+    let storageWorks = false;
+    try { window.localStorage.setItem("gd-probe", "1"); storageWorks = window.localStorage.getItem("gd-probe") === "1"; window.localStorage.removeItem("gd-probe"); } catch (e) { storageWorks = false; }
+    const candidates = [readKey(KEY), readKey(BAK)];
+    for (const c of candidates) {
+      if (!c) continue;
+      const hasData = (c.teams || []).length || (c.games || []).length || (c.archivedGames || []).length;
+      if (!hasData) continue;
+      if (!data || (c.savedAt || 0) > (data.savedAt || 0)) data = c;
+    }
+    if (data) {
+      teams = Array.isArray(data.teams) ? data.teams : [];
+      games = Array.isArray(data.games) ? data.games : [];
+      archivedGames = Array.isArray(data.archivedGames) ? data.archivedGames : [];
+      seasonNum = num(data.seasonNum, 1) || 1;
+      const lm = data.lastMatchup || {};
+      awayId = lm.awayId || ""; homeId = lm.homeId || "";
+      neutral = !!lm.neutral; week = lm.weekLabel || "";
+    }
+    if (!storageWorks) {
+      setChip("err", "Storage blocked");
+      showWarn("This browser is blocking on-device storage (private browsing does this). Open the app in regular Safari, or rely on <b>Backup &amp; transfer</b> in the Teams tab.");
+    } else {
+      setChip("saved", teams.length ? "Saved ✓" : "Ready");
+    }
+    renderAll();
+  }
+
+  // ---------- seeded randomness (stable per matchup+week, varies across weeks) ----------
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- analyst picks ----------
+  function analystPicks(away, home, line, neutralSite) {
+    const mA = offOf(away) - defOf(home); // away offense vs home defense
+    const mH = offOf(home) - defOf(away); // home offense vs away defense
+    const rp = (t) => { const r = rankOf(t); return r ? 26 - r : 0; };
+    const st = (t) => clamp(num(t.streak), -6, 6);
+
+    // Seeded per matchup + records + week: stable takes today, fresh takes next week
+    const rng = mulberry32(hashStr(
+      away.id + "|" + home.id + "|" + week + "|" + neutralSite +
+      "|" + num(away.wins) + "-" + num(away.losses) + "|" + num(home.wins) + "-" + num(home.losses)
+    ));
+    const absRaw = Math.abs(line.raw);
+    // Upset appetite ramps up inside 7; each analyst gets his own contrarian streak
+    const closeness = clamp((7 - absRaw) / 7, 0, 1);
+    const noise = (amp) => (rng() * 2 - 1) * amp * closeness;
+
+    const personas = [
+      { name: "Kirk", initial: "K", lean: line.raw + noise(3), style: "chalk" },
+      { name: "Nick", initial: "N", lean: (defOf(home) - defOf(away)) * 0.6 + line.raw * 0.4 + noise(4.5), style: "defense" },
+      { name: "Desmond", initial: "D", lean: (mH - mA) * 0.5 + line.raw * 0.35 + noise(5), style: "offense" },
+      { name: "Joel", initial: "J", lean: (rp(home) - rp(away)) * 0.35 + (st(home) - st(away)) * 0.5 + line.raw * 0.3 + (neutralSite ? 0 : hfaPoints(home) * 0.6) + noise(4.5), style: "momentum" },
+      { name: "Corso", initial: "C", lean: line.raw * 0.25 + (neutralSite ? 0 : 1) + (rng() * 2 - 1) * (absRaw < 7 ? 9 : absRaw < 14 ? 5 : 2), style: "headgear" },
+    ];
+
+    return personas.map((p) => {
+      const pick = p.lean >= 0 ? home : away;
+      const opp = p.lean >= 0 ? away : home;
+      const pickIsHome = pick === home;
+      const favored = (line.raw >= 0 ? home : away) === pick;
+      const abs = Math.abs(line.spread);
+      const pickMis = pickIsHome ? mH : mA; // pick's offense vs opp's defense
+      const pr = rankOf(pick), orr = rankOf(opp);
+      let reason;
+
+      if (p.style === "chalk") {
+        if (favored && abs >= 10) reason = pick.name + " is simply the better roster — you don't become a " + abs + "-point favorite by accident.";
+        else if (favored && pickIsHome && !neutralSite) reason = "Give me the better team at home — " + pick.name + " protects its own field.";
+        else if (favored) reason = pick.name + " has the talent edge, and good teams win the games they're supposed to win on the road.";
+        else if (!favored && abs >= 1) reason = "Upset alert — " + pick.name + " is live as a " + abs + "-point underdog, and this feels like a trap game for " + opp.name + ".";
+        else if (!neutralSite && pickIsHome) reason = "In a coin flip I'll ride the home crowd — " + pick.name + " finds a way late.";
+        else reason = "Dead even on paper, so I'll trust " + pick.name + " to make one more play.";
+      } else if (p.style === "defense") {
+        if (defOf(pick) >= offOf(opp) + 5) reason = pick.name + "'s " + defOf(pick) + "-rated defense completely smothers a " + offOf(opp) + " offense — you win championships with defense.";
+        else if (defOf(pick) > defOf(opp)) reason = "Defense travels, and " + pick.name + " has the better unit, " + defOf(pick) + " to " + defOf(opp) + ".";
+        else reason = pick.name + " doesn't have the edge on defense, but they're too complete everywhere else to pick against.";
+      } else if (p.style === "offense") {
+        if (pickMis >= 8) reason = pick.name + "'s " + offOf(pick) + "-rated offense against a " + defOf(opp) + " defense is the biggest mismatch on the field — nobody's scheming around that.";
+        else if (offOf(pick) > offOf(opp)) reason = pick.name + " has the playmakers, and explosive plays decide this one.";
+        else reason = pick.name + " grinds out just enough big plays to steal it.";
+      } else if (p.style === "momentum") {
+        if (pr && (!orr || pr < orr)) reason = "#" + pr + " " + pick.name + (orr ? " is the higher-ranked team, and the poll has this one right." : " is ranked and " + opp.name + " isn't — respect the résumé.");
+        else if (num(pick.streak) >= 3) reason = pick.name + " has won " + num(pick.streak) + " straight — momentum is real in this sport.";
+        else if (!favored && abs >= 1) reason = "The line says " + opp.name + ", but my numbers say this is way closer — give me " + pick.name + " outright.";
+        else if (!neutralSite && pickIsHome) reason = pick.name + " at home with that crowd behind them is worth the difference.";
+        else reason = pick.name + "'s body of work at " + num(pick.wins) + "-" + num(pick.losses) + " says they're the more trustworthy team.";
+      } else {
+        // Corso — the headgear pick
+        if (!favored) reason = "Not so fast, my friend! " + pick.name + " shocks 'em as a " + (abs >= 1 ? abs + "-point " : "") + "underdog — I'm reaching for the " + pick.name + " headgear!";
+        else if (pickIsHome && !neutralSite) reason = "I'm putting on the " + pick.name + " headgear, baby — that home crowd is going to blow the roof off!";
+        else reason = pick.name + " is too good, sweetheart — headgear pick, book it!";
+      }
+      return { name: p.name, initial: p.initial, pick: pick, reason: reason };
+    });
+  }
+
+  // ---------- season engine ----------
+  const ANALYSTS = ["Kirk", "Nick", "Desmond", "Joel", "Corso"];
+  function teamSnap(t) { return { id: t.id, name: t.name, ab: abv(t), color: t.color, rank: rankOf(t) }; }
+  function liveName(snap) { const t = teamById(snap.id); return t ? t.name : snap.name; }
+  function liveAb(snap) { const t = teamById(snap.id); return t ? abv(t) : snap.ab; }
+  function liveColor(snap) { const t = teamById(snap.id); return t ? t.color : snap.color; }
+
+  function recapOf(g) {
+    const wHome = g.hs > g.as;
+    const winner = wHome ? g.home : g.away, loser = wHome ? g.away : g.home;
+    const ws = wHome ? g.hs : g.as, ls = wHome ? g.as : g.hs;
+    const margin = ws - ls;
+    const fav = g.line.raw >= 0 ? g.home : g.away;
+    const dog = g.line.raw >= 0 ? g.away : g.home;
+    const abs = Math.abs(g.line.spread);
+    const pickEm = abs < 0.5;
+    const upset = !pickEm && winner.id === dog.id;
+    const wn = liveName(winner), lnm = liveName(loser);
+
+    let headline;
+    if (upset && abs >= 10) headline = "SHOCKER: " + liveAb(winner) + " STUNS " + liveAb(loser);
+    else if (upset) headline = "UPSET: " + liveAb(winner) + " TAKES DOWN " + liveAb(loser);
+    else if (margin >= 21) headline = "STATEMENT: " + liveAb(winner) + " ROLLS";
+    else if (margin <= 3) headline = "INSTANT CLASSIC: " + liveAb(winner) + " SURVIVES";
+    else headline = liveAb(winner) + " HANDLES BUSINESS";
+
+    const parts = [];
+    parts.push(wn + " " + ws + ", " + lnm + " " + ls + (g.week ? " in " + g.week : "") + ".");
+    if (pickEm) parts.push("The desk called it a coin flip, and it played like one.");
+    else if (upset) parts.push(liveAb(fav) + " came in a " + abs + "-point favorite — so much for the number.");
+    else if (margin > abs) parts.push(liveAb(fav) + " covered the −" + abs + " with room to spare.");
+    else if (margin === abs) parts.push(liveAb(fav) + " landed exactly on the −" + abs + " — a push against the desk's line.");
+    else parts.push(liveAb(fav) + " won it but couldn't cover the −" + abs + ".");
+
+    const hits = (g.picks || []).filter((p) => p.pickId === winner.id).map((p) => p.name);
+    if (hits.length === (g.picks || []).length && hits.length > 0) parts.push("The entire desk called it.");
+    else if (hits.length === 0) parts.push("Nobody on the desk saw this coming.");
+    else if (hits.length === 1) parts.push("Only " + hits[0] + " had it right" + (hits[0] === "Corso" ? " — the headgear never lies." : "."));
+    else parts.push(hits.slice(0, -1).join(", ") + " and " + hits[hits.length - 1] + " called it.");
+
+    return { headline: headline, body: parts.join(" "), winnerId: winner.id, upset: upset };
+  }
+
+  function analystRecords() {
+    const rec = {};
+    ANALYSTS.forEach((n) => { rec[n] = { w: 0, l: 0 }; });
+    let favW = 0, favL = 0, atsW = 0, atsL = 0, push = 0;
+    games.forEach((g) => {
+      if (!g.final) return;
+      const winnerId = g.hs > g.as ? g.home.id : g.away.id;
+      (g.picks || []).forEach((p) => { if (rec[p.name]) { if (p.pickId === winnerId) rec[p.name].w++; else rec[p.name].l++; } });
+      const abs = Math.abs(g.line.spread);
+      if (abs >= 0.5) {
+        const fav = g.line.raw >= 0 ? g.home : g.away;
+        const favMargin = fav.id === g.home.id ? g.hs - g.as : g.as - g.hs;
+        if (favMargin > 0) favW++; else favL++;
+        if (favMargin > abs) atsW++; else if (favMargin === abs) push++; else atsL++;
+      }
+    });
+    return { rec: rec, favW: favW, favL: favL, atsW: atsW, atsL: atsL, push: push };
+  }
+
+  function allFinals() { return archivedGames.concat(games.filter((g) => g.final)); }
+
+  function juiceOf(g) {
+    const r = (sn) => (sn.rank ? 26 - sn.rank : 0);
+    return r(g.away) + r(g.home) + (12 - Math.min(Math.abs(g.line.spread), 12));
+  }
+
+  function renderSeason() {
+    $("backupOut").value = JSON.stringify({ teams: teams, games: games, archivedGames: archivedGames, seasonNum: seasonNum });
+    $("standingsTag").textContent = "Analyst Standings · Season " + seasonNum;
+    // ----- standings -----
+    const R = analystRecords();
+    const played = games.filter((g) => g.final).length;
+    const rows = ANALYSTS.map((n) => ({ n: n, w: R.rec[n].w, l: R.rec[n].l }))
+      .sort((a, b) => (b.w - b.l) - (a.w - a.l) || b.w - a.w);
+    const best = rows.length && played ? rows[0].w - rows[0].l : null;
+    $("standingsBox").innerHTML = played === 0
+      ? '<div class="seasonempty">No finals yet — log a game from the Matchup tab and the desk\'s records start here.</div>'
+      : rows.map((r) => '<div class="stdrow"><div class="pav">' + r.n.charAt(0) + '</div><span class="stdname">' + r.n + '</span>' +
+          (played && (r.w - r.l) === best ? '<span class="crown">👑</span>' : "") +
+          '<span class="stdrec">' + r.w + "–" + r.l + "</span></div>").join("") +
+        '<div class="linerec">The line: favorites are <b>' + R.favW + "–" + R.favL + "</b> straight up, <b>" + R.atsW + "–" + R.atsL + (R.push ? "–" + R.push : "") + "</b> against the spread.</div>";
+
+    // ----- slate -----
+    const pending = games.filter((g) => !g.final);
+    let gotwId = null, best2 = -1;
+    pending.forEach((g) => { const j = juiceOf(g); if (j > best2) { best2 = j; gotwId = g.id; } });
+    const byWeek = {};
+    const order = [];
+    games.slice().reverse().forEach((g) => { const k = g.week || "Unscheduled"; if (!byWeek[k]) { byWeek[k] = []; order.push(k); } byWeek[k].push(g); });
+    $("slateBox").innerHTML = games.length === 0
+      ? '<div class="seasonempty">The slate is empty. Set a matchup, then tap <b>Log this game</b> to add it here.</div>'
+      : order.map((wk) => '<div class="wkhead">' + esc(wk) + "</div>" + byWeek[wk].map((g) => {
+          const lineTxt = Math.abs(g.line.spread) < 0.5 ? "Pick 'em" : liveAb(g.line.raw >= 0 ? g.home : g.away) + " −" + Math.abs(g.line.spread);
+          const head = '<div class="ghead"><span>' + (g.neutral ? "Neutral site" : "") + (g.id === gotwId ? ' <span class="gotw"><span>🏆 Game of the Week</span></span>' : "") + '</span><button class="gdel" data-del="' + g.id + '">✕ Remove</button></div>' +
+            '<div class="gline"><span style="color:' + esc(liveColor(g.away)) + '">' + esc(liveAb(g.away)) + '</span><span class="at">at</span><span style="color:' + esc(liveColor(g.home)) + '">' + esc(liveAb(g.home)) + "</span></div>";
+          if (!g.final) {
+            const pk = g.picks || [];
+            const hc = pk.filter((p) => p.pickId === g.home.id).length;
+            const ld = hc > pk.length / 2 ? g.home : g.away;
+            return '<div class="grow">' + head +
+              '<div class="gsub">Line: ' + lineTxt + " · Proj: " + esc(g.away.ab) + " " + g.line.projA + ", " + esc(g.home.ab) + " " + g.line.projH + " · Desk: " + Math.max(hc, pk.length - hc) + "–" + Math.min(hc, pk.length - hc) + " " + esc(liveAb(ld)) + "</div>" +
+              '<div class="finrow"><input id="as-' + g.id + '" inputmode="numeric" placeholder="' + esc(g.away.ab) + '"><input id="hs-' + g.id + '" inputmode="numeric" placeholder="' + esc(g.home.ab) + '"><button class="finbtn" data-fin="' + g.id + '">Final</button></div></div>';
+          }
+          const r = recapOf(g);
+          return '<div class="grow">' + head +
+            '<div class="finalscore"><span style="color:' + esc(liveColor(g.away)) + '">' + esc(liveAb(g.away)) + " " + g.as + '</span><span class="at">—</span><span style="color:' + esc(liveColor(g.home)) + '">' + esc(liveAb(g.home)) + " " + g.hs + "</span></div>" +
+            '<div class="gsub">Closed at ' + lineTxt + "</div>" +
+            '<div class="headline2">' + esc(r.headline) + '</div><div class="recap">' + esc(r.body) + "</div>" +
+            '<div class="hitchips">' + (g.picks || []).map((pp) => '<span class="hitchip' + (pp.pickId === r.winnerId ? " hit" : "") + '">' + esc(pp.name) + ": " + esc(pp.ab) + (pp.pickId === r.winnerId ? " ✓" : "") + "</span>").join("") + "</div></div>";
+        }).join("")).join("");
+
+    // ----- trophy case (all seasons) -----
+    const series = {};
+    allFinals().forEach((g) => {
+      if (!g.final) return;
+      const k = [g.away.id, g.home.id].sort().join("~");
+      if (!series[k]) series[k] = { games: [], wins: {} };
+      series[k].games.push(g);
+      const wid = g.hs > g.as ? g.home.id : g.away.id;
+      series[k].wins[wid] = (series[k].wins[wid] || 0) + 1;
+    });
+    const pairs = Object.values(series).filter((x) => x.games.length >= 1).sort((a, b) => b.games.length - a.games.length);
+    $("trophyBox").innerHTML = pairs.length === 0
+      ? '<div class="seasonempty">Head-to-head history builds here as finals go in the books.</div>'
+      : pairs.map((x) => {
+          const g0 = x.games[x.games.length - 1];
+          const aSnap = g0.away, hSnap = g0.home;
+          const aw = x.wins[aSnap.id] || 0, hw = x.wins[hSnap.id] || 0;
+          const label = liveName(aSnap) + " vs " + liveName(hSnap);
+          const lead = aw === hw ? "Series tied " + aw + "–" + hw : (aw > hw ? liveAb(aSnap) + " leads " + aw + "–" + hw : liveAb(hSnap) + " leads " + hw + "–" + aw);
+          const last = "Last: " + liveAb(g0.away) + " " + g0.as + "–" + g0.hs + " " + liveAb(g0.home) + (g0.week ? " (" + esc(g0.week) + ")" : "");
+          return '<div class="trow"><div><div class="tl">' + esc(label) + '</div><div class="gsub">' + last + '</div></div><div class="tr">' + esc(lead) + "</div></div>";
+        }).join("");
+  }
+
+  function logGame() {
+    const awayT = teamById(awayId), homeT = teamById(homeId);
+    if (!awayT || !homeT || awayT.id === homeT.id) return;
+    const asV = $("asIn").value.trim(), hsV = $("hsIn").value.trim();
+    const hasScore = asV !== "" && hsV !== "";
+    const msg = $("logMsg");
+    if (hasScore && num(asV, -1) === num(hsV, -1)) { msg.textContent = "No ties in college football — check the score."; return; }
+    const lineNow = computeLine(awayT, homeT, neutral);
+    const pks = analystPicks(awayT, homeT, lineNow, neutral);
+    const g = {
+      id: "g" + Date.now() + Math.floor(Math.random() * 999),
+      week: week || "", neutral: neutral,
+      away: teamSnap(awayT), home: teamSnap(homeT),
+      line: { spread: lineNow.spread, raw: lineNow.raw, projA: lineNow.projected.away, projH: lineNow.projected.home },
+      picks: pks.map((p) => ({ name: p.name, pickId: p.pick.id, ab: abv(p.pick) })),
+      final: hasScore,
+      as: hasScore ? Math.round(num(asV)) : null,
+      hs: hasScore ? Math.round(num(hsV)) : null,
+    };
+    games.push(g);
+    const msgHTML = hasScore
+      ? "<b>" + esc(recapOf(g).headline) + "</b> — full recap on the Season tab."
+      : "Added to the slate — enter the final on the Season tab after you play it.";
+    renderAnalysis(); // refresh series history with the new result
+    renderSeason();
+    const m2 = $("logMsg");
+    if (m2) m2.innerHTML = msgHTML;
+    persist();
+  }
+
+  function finalizeGame(gid) {
+    const g = games.find((x) => x.id === gid);
+    if (!g) return;
+    const asV = $("as-" + gid).value.trim(), hsV = $("hs-" + gid).value.trim();
+    if (asV === "" || hsV === "") return;
+    if (num(asV, -1) === num(hsV, -1)) { $("as-" + gid).style.borderColor = "var(--red)"; $("hs-" + gid).style.borderColor = "var(--red)"; return; }
+    g.as = Math.round(num(asV)); g.hs = Math.round(num(hsV)); g.final = true;
+    renderSeason();
+    persist();
+  }
+
+  // ---------- rendering ----------
+  function teamById(id) { return teams.find((t) => t.id === id) || null; }
+  function abv(t) { return t.abbrev || t.name.slice(0, 4).toUpperCase(); }
+
+  function renderTeams() {
+    const list = $("teamList");
+    const sorted = teams.slice().sort((a, b) => num(b.overall) - num(a.overall));
+    $("noTeams").classList.toggle("hidden", teams.length > 0);
+    list.innerHTML = sorted.map((t) => (
+      '<button class="tcard" data-edit="' + esc(t.id) + '">' +
+        '<div class="tchip" style="background:' + esc(t.color) + ';color:' + textOn(t.color) + '">' + esc(t.abbrev || "?") + "</div>" +
+        '<div><div class="tname">' + (rankOf(t) ? '<span class="rk">#' + rankOf(t) + "</span> " : "") + esc(t.name || "Unnamed") + "</div>" +
+        '<div class="tmeta">' + num(t.wins) + "–" + num(t.losses) + " · OVR " + esc(t.overall || "?") +
+        (t.offense ? " · OFF " + esc(t.offense) : "") + (t.defense ? " · DEF " + esc(t.defense) : "") + (hfaRankOf(t) ? " · HFA #" + hfaRankOf(t) : "") + "</div></div>" +
+        '<div class="tedit">EDIT</div>' +
+      "</button>"
+    )).join("");
+    list.querySelectorAll("[data-edit]").forEach((el) => {
+      el.addEventListener("click", () => openForm(el.getAttribute("data-edit")));
+    });
+    $("backupOut").value = JSON.stringify({ teams: teams, games: games });
+  }
+
+  function renderSelects() {
+    const opts = (excludeId, selected) => '<option value="">Select team…</option>' + teams.map((t) =>
+      '<option value="' + esc(t.id) + '"' + (t.id === selected ? " selected" : "") + (t.id === excludeId ? " disabled" : "") + ">" +
+      (rankOf(t) ? "#" + rankOf(t) + " " : "") + esc(t.name) + " (" + num(t.wins) + "-" + num(t.losses) + ")</option>"
+    ).join("");
+    $("selAway").innerHTML = opts(homeId, awayId);
+    $("selHome").innerHTML = opts(awayId, homeId);
+    $("weekIn").value = week;
+    $("neutralBtn").className = "toggle" + (neutral ? " on" : "");
+    $("neutralBtn").textContent = "Neutral site" + (neutral ? " ✓" : "");
+    $("homeLbl").textContent = neutral ? "Home-designated team" : "Home team";
+    const enough = teams.length >= 2;
+    $("needTeams").classList.toggle("hidden", enough);
+    $("matchupControls").classList.toggle("hidden", !enough);
+  }
+
+  function tapeRow(label, aVal, hVal, aColor, hColor, fmt) {
+    const f = fmt || ((v) => v || "—");
+    const total = aVal + hVal || 1;
+    return '<div class="tape-row"><div class="tape-lbls">' +
+      '<span class="' + (aVal > hVal ? "win" : "lose") + '">' + f(aVal) + "</span>" +
+      '<span class="m">' + label + "</span>" +
+      '<span class="' + (hVal > aVal ? "win" : "lose") + '">' + f(hVal) + "</span></div>" +
+      '<div class="tape-bar"><div style="width:' + ((aVal / total) * 100).toFixed(1) + "%;background:" + aColor + '"></div>' +
+      '<div style="width:2px;background:var(--night)"></div>' +
+      '<div style="flex:1;background:' + hColor + '"></div></div></div>';
+  }
+
+  function renderAnalysis() {
+    const away = teamById(awayId), home = teamById(homeId);
+    const box = $("analysis");
+    const ticker = $("ticker");
+    if (!away || !home || away.id === home.id) {
+      box.innerHTML = "";
+      ticker.classList.remove("show");
+      return;
+    }
+    const line = computeLine(away, home, neutral);
+    const fav = line.raw >= 0 ? home : away;
+    const dog = line.raw >= 0 ? away : home;
+    const abs = Math.abs(line.spread);
+    const pickEm = abs < 0.5;
+    const awayProb = 1 - line.homeProb;
+    const spreadTxt = pickEm ? "PICK 'EM" : esc(abv(fav)) + " −" + (abs % 1 === 0 ? abs : abs.toFixed(1));
+    const favProbPct = ((line.raw >= 0 ? line.homeProb : awayProb) * 100).toFixed(0);
+
+    // verdict sentence — the "who's favored" answer in plain English
+    const verdict = pickEm
+      ? "Dead even — this one's a coin flip."
+      : esc(fav.name) + (abs >= 14 ? " is a heavy favorite" : abs >= 7 ? " is a solid favorite" : " is a slight favorite") +
+        " over " + esc(dog.name) + " (" + favProbPct + "% to win)" + (!neutral && fav.id === home.id ? ", boosted by home field" : "") + ".";
+
+    box.innerHTML =
+      '<div class="banner"><div class="split">' +
+        '<div class="side a" style="background:' + esc(away.color) + ";color:" + textOn(away.color) + '">' +
+          '<div class="lbl">Away</div><div class="ab">' + esc(abv(away)) + '</div>' +
+          '<div class="rc">' + (rankOf(away) ? "#" + rankOf(away) + " · " : "") + num(away.wins) + "–" + num(away.losses) + "</div></div>" +
+        '<div class="side h" style="background:' + esc(home.color) + ";color:" + textOn(home.color) + '">' +
+          '<div class="lbl">' + (neutral ? "Neutral" : "Home") + '</div><div class="ab">' + esc(abv(home)) + '</div>' +
+          '<div class="rc">' + (rankOf(home) ? "#" + rankOf(home) + " · " : "") + num(home.wins) + "–" + num(home.losses) + "</div></div>" +
+        '<div class="vs">VS</div></div>' +
+      '<div class="linecard"><div class="flexb"><div>' +
+        '<div class="tag"><span>' + (week ? esc(week) + " · " : "") + "The Line</span></div>" +
+        '<div class="bigline">' + spreadTxt + "</div>" +
+        '<div class="verdict">' + verdict + "</div></div>" +
+        '<div class="proj"><div class="l">Projected</div><div class="s">' +
+          '<span style="color:' + esc(away.color) + '">' + esc(abv(away)) + " " + line.projected.away + "</span>" +
+          '<span style="color:var(--dim)"> — </span>' +
+          '<span style="color:' + esc(home.color) + '">' + esc(abv(home)) + " " + line.projected.home + "</span></div></div></div>" +
+        '<div class="wp"><div class="wph">Win Predictor</div><div class="wprow">' +
+          '<div class="wpside"><span class="wpnum" style="color:' + esc(away.color) + '">' + (awayProb * 100).toFixed(0) + '%</span><span class="wpab">' + esc(abv(away)) + "</span></div>" +
+          '<div class="wpbar"><div style="width:' + (awayProb * 100).toFixed(1) + "%;background:" + esc(away.color) + '"></div>' +
+          '<div style="flex:1;background:' + esc(home.color) + '"></div></div>' +
+          '<div class="wpside"><span class="wpnum" style="color:' + esc(home.color) + '">' + (line.homeProb * 100).toFixed(0) + '%</span><span class="wpab">' + esc(abv(home)) + "</span></div>" +
+        "</div></div></div></div>" +
+
+      (function () {
+        const picks = analystPicks(away, home, line, neutral);
+        const homeCt = picks.filter((p) => p.pick === home).length;
+        const lead = homeCt > picks.length / 2 ? home : away;
+        const leadCt = Math.max(homeCt, picks.length - homeCt);
+        return '<div class="card"><div class="tag cardtag"><span>The Analysts\' Picks</span></div>' +
+          picks.map((p) =>
+            '<div class="pickrow"><div class="pav">' + p.initial + '</div><div style="flex:1;min-width:0">' +
+            '<div class="pline"><span class="pname">' + p.name + '</span>' +
+            '<span class="pchip" style="background:' + esc(p.pick.color) + ';color:' + textOn(p.pick.color) + '">' + esc(abv(p.pick)) + '</span></div>' +
+            '<div class="preason">' + esc(p.reason) + '</div></div></div>'
+          ).join("") +
+          '<div class="consensus">Desk consensus: <b>' + leadCt + "–" + (picks.length - leadCt) + " " + esc(abv(lead)) + '</b></div></div>';
+      })() +
+
+      '<div class="card"><div class="tag cardtag"><span>Tale of the tape</span></div>' +
+        tapeRow("Overall", num(away.overall), num(home.overall), esc(away.color), esc(home.color)) +
+        tapeRow("Offense", offOf(away), offOf(home), esc(away.color), esc(home.color)) +
+        tapeRow("Defense", defOf(away), defOf(home), esc(away.color), esc(home.color)) +
+        tapeRow("Win %", winPct(away), winPct(home), esc(away.color), esc(home.color), (v) => (v * 100).toFixed(0) + "%") +
+        '<div class="factors"><div class="fh">How the line was built (points toward ' + esc(abv(home)) + ")</div><div class=\"fpills\">" +
+          line.factors.map((f) => {
+            const cls = f.val > 0.05 ? "pos" : f.val < -0.05 ? "neg" : "zero";
+            return '<div class="fpill">' + esc(f.label) + ' <b class="' + cls + '">' + (f.val >= 0 ? "+" : "") + f.val.toFixed(1) + "</b></div>";
+          }).join("") +
+        "</div></div></div>" +
+
+      (function () {
+        const hist = allFinals().filter((g) => (g.away.id === away.id && g.home.id === home.id) || (g.away.id === home.id && g.home.id === away.id));
+        if (!hist.length) return "";
+        let aw = 0, hw = 0;
+        hist.forEach((g) => { const wid = g.hs > g.as ? g.home.id : g.away.id; if (wid === away.id) aw++; else hw++; });
+        const lead = aw === hw ? "Series tied " + aw + "–" + hw : (aw > hw ? esc(abv(away)) + " leads " + aw + "–" + hw : esc(abv(home)) + " leads " + hw + "–" + aw);
+        const g0 = hist[hist.length - 1];
+        return '<div class="card"><div class="tag cardtag"><span>Series History</span></div>' +
+          '<div class="gline" style="font-size:17px">' + lead + "</div>" +
+          '<div class="gsub">Last meeting: ' + esc(liveAb(g0.away)) + " " + g0.as + "–" + g0.hs + " " + esc(liveAb(g0.home)) + (g0.week ? " (" + esc(g0.week) + ")" : "") + " · " + hist.length + " game" + (hist.length === 1 ? "" : "s") + " played</div></div>";
+      })() +
+
+      '<div class="card logcard"><div class="tag cardtag"><span>Log this game</span></div>' +
+        '<div class="hint" style="margin-top:0">Save it to the slate now, or enter the final score after you play.</div>' +
+        '<div class="finrow"><input id="asIn" inputmode="numeric" placeholder="' + esc(abv(away)) + ' score"><input id="hsIn" inputmode="numeric" placeholder="' + esc(abv(home)) + ' score"><button class="finbtn" id="logGameBtn">Log</button></div>' +
+        '<div class="logmsg" id="logMsg"></div></div>';
+
+    const lg = $("logGameBtn");
+    if (lg) lg.addEventListener("click", logGame);
+
+    // ticker
+    const tickerText = "⚡ " + (week ? esc(week) : "This week") + ": " + esc(abv(away)) + " (" + num(away.wins) + "-" + num(away.losses) + ") at " +
+      esc(abv(home)) + " (" + num(home.wins) + "-" + num(home.losses) + ")" + (neutral ? " · Neutral site" : "") +
+      " · Line: " + spreadTxt + " · Projected: " + esc(abv(away)) + " " + line.projected.away + ", " + esc(abv(home)) + " " + line.projected.home +
+      " · " + esc(abv(fav)) + " win prob: " + favProbPct + "%" +
+      (function () { const pk = analystPicks(away, home, line, neutral); const hc = pk.filter((p) => p.pick === home).length; const ld = hc > pk.length / 2 ? home : away; return " · Desk picks: " + Math.max(hc, pk.length - hc) + "-" + Math.min(hc, pk.length - hc) + " " + esc(abv(ld)); })();
+    $("tickerTrack").innerHTML = "<span><b>Gameday Ticker</b>&nbsp;&nbsp;" + tickerText + "</span><span><b>Gameday Ticker</b>&nbsp;&nbsp;" + tickerText + "</span>";
+    ticker.classList.add("show");
+  }
+
+  function renderAll() { renderTeams(); renderSelects(); renderAnalysis(); renderSeason(); }
+
+  // ---------- team form ----------
+  function openForm(id) {
+    editingId = id || null;
+    const t = id ? teamById(id) : null;
+    $("formTitle").textContent = t ? "Edit team" : "New team";
+    $("tfName").value = t ? t.name : "";
+    $("tfAb").value = t ? t.abbrev : "";
+    $("tfColor").value = t && /^#[0-9a-fA-F]{6}$/.test(t.color) ? t.color : "#B3122F";
+    $("tfOvr").value = t ? t.overall : "";
+    $("tfOff").value = t ? t.offense : "";
+    $("tfDef").value = t ? t.defense : "";
+    $("tfW").value = t ? t.wins : "0";
+    $("tfL").value = t ? t.losses : "0";
+    $("tfRank").value = t ? t.rank : "";
+    $("tfHfa").value = t && t.hfaRank ? t.hfaRank : "";
+    $("tfStreak").value = t ? t.streak : "0";
+    $("deleteTeamBtn").classList.toggle("hidden", !t);
+    $("teamForm").classList.remove("hidden");
+    $("addTeamBtn").classList.add("hidden");
+    if ($("teamForm").scrollIntoView) $("teamForm").scrollIntoView({ block: "nearest" });
+  }
+  function closeForm() {
+    editingId = null;
+    $("teamForm").classList.add("hidden");
+    $("addTeamBtn").classList.remove("hidden");
+  }
+
+  function saveTeam() {
+    const name = $("tfName").value.trim();
+    const overall = $("tfOvr").value.trim();
+    if (!name || overall === "") {
+      $("tfName").style.borderColor = name ? "var(--line)" : "var(--red)";
+      $("tfOvr").style.borderColor = overall !== "" ? "var(--line)" : "var(--red)";
+      return;
+    }
+    const t = {
+      id: editingId || "t" + Date.now() + Math.floor(Math.random() * 999),
+      name: name,
+      abbrev: $("tfAb").value.trim().toUpperCase().slice(0, 4),
+      color: $("tfColor").value,
+      overall: overall,
+      offense: $("tfOff").value.trim(),
+      defense: $("tfDef").value.trim(),
+      wins: $("tfW").value.trim() || "0",
+      losses: $("tfL").value.trim() || "0",
+      rank: $("tfRank").value.trim(),
+      hfaRank: $("tfHfa").value.trim(),
+      streak: $("tfStreak").value.trim() || "0",
+    };
+    const i = teams.findIndex((x) => x.id === t.id);
+    if (i === -1) teams.push(t); else teams[i] = t;
+    deletedAll = false;
+    closeForm();
+    renderAll();
+    persist();
+  }
+
+  function deleteTeam() {
+    if (!editingId) return;
+    teams = teams.filter((t) => t.id !== editingId);
+    if (awayId === editingId) awayId = "";
+    if (homeId === editingId) homeId = "";
+    if (teams.length === 0) deletedAll = true;
+    closeForm();
+    renderAll();
+    persist();
+  }
+
+  // ---------- backup ----------
+  async function copyBackup() {
+    const code = $("backupOut").value;
+    try {
+      await navigator.clipboard.writeText(code);
+      $("backupMsg").textContent = "Copied — paste it in Notes or anywhere safe.";
+    } catch (e) {
+      $("backupOut").focus(); $("backupOut").select();
+      $("backupMsg").textContent = "Couldn't auto-copy — the code is selected above, copy it manually.";
+    }
+  }
+  function restoreBackup() {
+    try {
+      const parsed = JSON.parse($("backupIn").value.trim());
+      let newTeams, newGames = null;
+      if (Array.isArray(parsed)) newTeams = parsed;
+      else if (parsed && Array.isArray(parsed.teams)) { newTeams = parsed.teams; newGames = Array.isArray(parsed.games) ? parsed.games : []; if (Array.isArray(parsed.archivedGames)) archivedGames = parsed.archivedGames; if (num(parsed.seasonNum, 0) >= 1) seasonNum = num(parsed.seasonNum); }
+      if (!newTeams || !newTeams.every((t) => t && t.id && typeof t.name === "string")) {
+        $("backupMsg").textContent = "That code doesn't look like a backup."; return;
+      }
+      teams = newTeams;
+      if (newGames !== null) games = newGames;
+      deletedAll = false;
+      $("backupIn").value = "";
+      $("backupMsg").textContent = "Restored " + teams.length + " team" + (teams.length === 1 ? "" : "s") + (games.length ? " and " + games.length + " game" + (games.length === 1 ? "" : "s") : "") + ".";
+      renderAll();
+      persist();
+    } catch (e) {
+      $("backupMsg").textContent = "Couldn't read that code — make sure the whole thing was pasted.";
+    }
+  }
+
+  // ---------- tabs & events ----------
+  function showTab(which) {
+    $("pageMatchup").classList.toggle("hidden", which !== "matchup");
+    $("pageSeason").classList.toggle("hidden", which !== "season");
+    $("pageTeams").classList.toggle("hidden", which !== "teams");
+    $("tabMatchup").className = which === "matchup" ? "on" : "";
+    $("tabSeason").className = which === "season" ? "on" : "";
+    $("tabTeams").className = which === "teams" ? "on" : "";
+    $("tabTeams").textContent = "Teams (" + teams.length + ")";
+  }
+
+  $("tabMatchup").addEventListener("click", () => showTab("matchup"));
+  $("tabSeason").addEventListener("click", () => { renderSeason(); showTab("season"); });
+  $("newSeasonBtn").addEventListener("click", function () {
+    const btn = this;
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = "1";
+      btn.textContent = "Tap again to confirm — Season " + (seasonNum + 1) + " starts";
+      setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Start new season"; }, 3500);
+      return;
+    }
+    btn.dataset.armed = "";
+    btn.textContent = "Start new season";
+    archivedGames = archivedGames.concat(games.filter((g) => g.final));
+    games = [];
+    seasonNum++;
+    teams.forEach((t) => { t.wins = "0"; t.losses = "0"; t.streak = "0"; });
+    $("seasonMsg").textContent = "Season " + seasonNum + " is underway — records reset to 0–0, trophy case preserved.";
+    renderAll();
+    persist();
+  });
+  $("slateBox").addEventListener("click", (e) => {
+    const fin = e.target.closest("[data-fin]");
+    if (fin) { finalizeGame(fin.getAttribute("data-fin")); return; }
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      if (!del.dataset.armed) { del.dataset.armed = "1"; del.textContent = "Tap again to remove"; setTimeout(() => { del.dataset.armed = ""; del.textContent = "✕ Remove"; }, 2200); return; }
+      games = games.filter((g) => g.id !== del.getAttribute("data-del"));
+      renderSeason();
+      persist();
+    }
+  });
+  $("tabTeams").addEventListener("click", () => showTab("teams"));
+  $("goTeamsBtn").addEventListener("click", () => { showTab("teams"); openForm(null); });
+  $("addTeamBtn").addEventListener("click", () => openForm(null));
+  $("saveTeamBtn").addEventListener("click", saveTeam);
+  $("cancelTeamBtn").addEventListener("click", closeForm);
+  $("deleteTeamBtn").addEventListener("click", deleteTeam);
+  $("copyBackupBtn").addEventListener("click", copyBackup);
+  $("shareBackupBtn").addEventListener("click", async () => {
+    const code = $("backupOut").value;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Dynasty Gameday backup", text: code }); $("backupMsg").textContent = "Backup sent — save it in Notes."; return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    copyBackup();
+  });
+  $("restoreBtn").addEventListener("click", restoreBackup);
+  $("selAway").addEventListener("change", (e) => { awayId = e.target.value; renderSelects(); renderAnalysis(); persist(); });
+  $("selHome").addEventListener("change", (e) => { homeId = e.target.value; renderSelects(); renderAnalysis(); persist(); });
+  $("neutralBtn").addEventListener("click", () => { neutral = !neutral; renderSelects(); renderAnalysis(); persist(); });
+  $("weekIn").addEventListener("input", (e) => { week = e.target.value; renderAnalysis(); });
+  $("weekIn").addEventListener("change", () => persist());
+
+  // periodic tab-count refresh piggybacks on renders
+  const origRenderTeams = renderTeams;
+  renderTeams = function () { origRenderTeams(); $("tabTeams").textContent = "Teams (" + teams.length + ")"; };
+
+  // ---------- go ----------
+  window.addEventListener("error", (e) => {
+    showWarn("Something went wrong: <b>" + esc(e.message || "unknown error") + "</b> — your teams are safe. Send this message to Claude.");
+  });
+  window.__gd = { analystPicks: (a, h, l, n) => analystPicks(a, h, l, n), computeLine: computeLine, setWeek: (w) => { week = w; } };
+  loadAll();
+})();
+</script>
+</body>
+</html>
